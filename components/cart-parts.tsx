@@ -34,7 +34,7 @@ function useLineParts(line: CartLine, block: "cart-item" | "mini-cart") {
   const close = () => setDrawerOpen(false);
   return {
     thumb: (
-      <Link href={href} onClick={close} className={`${block}__thumb`} tabIndex={-1} aria-hidden="true">
+      <Link href={href} onClick={close} className={`${block}__thumb`} tabIndex={-1} aria-label={line.name}>
         {line.image && <Image src={line.image} alt="" width={168} height={225} sizes="168px" />}
       </Link>
     ),

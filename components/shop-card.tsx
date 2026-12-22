@@ -32,7 +32,7 @@ export function ShopCard({ card, morph, eager }: { card: ShopCardData; morph?: b
   );
   return (
     <article className="shop-card">
-      <Link href={href} prefetch className="shop-card__media" tabIndex={-1} aria-hidden="true">
+      <Link href={href} prefetch className="shop-card__media" tabIndex={-1} aria-label={card.title}>
         {morph && photo ? (
           <ViewTransition name={`product-${card.id}`} share="morph" default="none">
             {photo}

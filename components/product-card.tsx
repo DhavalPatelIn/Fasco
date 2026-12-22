@@ -65,7 +65,7 @@ export function ProductCards({ products, morph, almostGone }: { products: Produc
         return (
           <li key={product.id}>
             <article className="product-card">
-              <Link href={href} prefetch className="product-card__media" tabIndex={-1} aria-hidden="true">
+              <Link href={href} prefetch className="product-card__media" tabIndex={-1} aria-label={product.title}>
                 <span className="product-card__crop">
                   {morph && photo ? (
                     <ViewTransition name={`product-${product.id}`} share="morph" default="none">

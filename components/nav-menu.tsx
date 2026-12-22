@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { usePath } from "@/lib/use-path";
 import type { MenuItem } from "@/lib/types";
 
 /** A WordPress menu. An item with children opens them, an item without an address ("#") is shown as text. */
 export function NavMenu({ items, className }: { items: MenuItem[]; className: string }) {
-  const pathname = usePathname();
+  const pathname = usePath();
   // Remember where a list was opened: moving to another page closes it.
   const [opened, setOpened] = useState<{ id: number; at: string } | null>(null);
   const open = opened?.at === pathname ? opened.id : null;

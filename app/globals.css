@@ -19,6 +19,8 @@
 @layer base {
   html {
     scroll-padding-top: 7rem;
+    /* Keeps the page in place when an open panel hides the scrollbar. */
+    scrollbar-gutter: stable;
   }
   html:has(.site-drawer.is-open, .mini-cart[open]) {
     overflow: hidden;
@@ -411,13 +413,46 @@
   .mini-cart::backdrop {
     background: none;
   }
+  /* Slides both ways. The dialog stays on screen until its panel has left. */
+  .mini-cart,
+  .mini-cart__overlay,
+  .mini-cart__panel {
+    transition-duration: 0.32s;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.7, 0.2);
+  }
+  .mini-cart {
+    transition-property: display, overlay;
+    transition-behavior: allow-discrete;
+  }
+  .mini-cart__panel {
+    will-change: transform;
+    overscroll-behavior: contain;
+  }
+  .mini-cart[open],
+  .mini-cart[open] .mini-cart__overlay,
+  .mini-cart[open] .mini-cart__panel {
+    transition-duration: 0.5s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .mini-cart[open] .mini-cart__overlay {
     opacity: 1;
-    animation: fade-in 0.3s ease;
   }
   .mini-cart[open] .mini-cart__panel {
     transform: none;
-    animation: slide-in 0.3s ease;
+  }
+  @starting-style {
+    .mini-cart[open] .mini-cart__overlay {
+      opacity: 0;
+    }
+    .mini-cart[open] .mini-cart__panel {
+      transform: translateX(100%);
+    }
+  }
+  /* The menu is a sliding panel on small screens only. In the wide header it changes place between pages. */
+  @media (min-width: 1024px) {
+    .site-drawer {
+      transition: none;
+    }
   }
   .mini-cart .notice--error {
     margin: 24px 0 0;
@@ -597,16 +632,6 @@
 @keyframes pulse {
   50% {
     opacity: 0.5;
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes slide-in {
-  from {
-    transform: translateX(100%);
   }
 }
 

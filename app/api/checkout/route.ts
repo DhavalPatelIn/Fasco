@@ -3,11 +3,16 @@ import { cookies } from "next/headers";
 import { CART_COOKIE } from "@/lib/session";
 import { isSameOrigin, storeApi, storeError } from "@/lib/store-api";
 
+const UNSURE = "The store took too long to answer. Your order may already be placed, so check your email or your account before you order again.";
+
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return Response.json({ error: "Not allowed." }, { status: 403 });
 
   const { billing_address, shipping_address, payment_method, customer_note } = await request.json().catch(() => ({}));
-  const result = await storeApi("checkout", { billing_address, shipping_address, payment_method, customer_note });
+  const result = await storeApi("checkout", { billing_address, shipping_address, payment_method, customer_note }).catch(() => null);
+  // No answer in time, or a server error. WooCommerce may have created the order already, so do not invite a second one.
+  if (!result || result.status >= 500) return Response.json({ error: UNSURE }, { status: 504 });
+
   const order = result.json;
   const payment = order?.payment_result;
 

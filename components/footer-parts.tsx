@@ -1,14 +1,14 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import { usePath } from "@/lib/use-path";
 import type { MenuItem } from "@/lib/types";
 import { Icon } from "./icons";
 import { NavMenu } from "./nav-menu";
 import { useStore } from "./store-provider";
 
 export function FooterMenu({ landing, inner }: { landing: MenuItem[]; inner: MenuItem[] }) {
-  const home = usePathname() === "/";
+  const home = usePath() === "/";
   return <NavMenu items={home ? landing : inner} className={`footer-nav__list ${home ? "" : "lg:gap-x-[70px]!"}`} />;
 }
 
@@ -19,7 +19,7 @@ const onScroll = (listener: () => void) => {
 
 /** The home page header has no cart icon, so the cart floats there. */
 export function FloatingButtons() {
-  const home = usePathname() === "/";
+  const home = usePath() === "/";
   const { cart, setDrawerOpen } = useStore();
   const scrolled = useSyncExternalStore(onScroll, () => window.scrollY > 400, () => false);
   return (

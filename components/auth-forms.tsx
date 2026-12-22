@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, type InputHTMLAttributes } from "react";
+import { startTransition, useActionState, useEffect, useState, type InputHTMLAttributes } from "react";
 import { forgotPassword, login, register, resetPassword, type FormState } from "@/app/account-actions";
 import { Icon } from "./icons";
 import { useStore } from "./store-provider";
@@ -39,27 +39,42 @@ function AuthField({ label, ...props }: InputProps & { label: string }) {
   return <div className="auth-field">{props.type === "password" ? <PasswordInput {...input} /> : <input {...input} />}</div>;
 }
 
-/** The header and cart show the account, so load it before moving on. */
-function useSignedIn(ok: boolean | undefined, next: string) {
+type FormAction = (state: FormState, form: FormData) => Promise<FormState>;
+
+/**
+ * Sign in, then move on. The header and cart show the account, so that loads first.
+ * Next.js keeps visited pages in the background, so the form must not remember that it succeeded:
+ * opening it again would send the visitor away once more.
+ */
+function useSignIn(submit: FormAction, next: string) {
   const router = useRouter();
   const { refresh } = useStore();
-  useEffect(() => {
-    if (ok) refresh().finally(() => router.replace(next));
-  }, [ok, next, refresh, router]);
+  return useActionState<FormState, FormData>(async (state, form) => {
+    const result = await submit(state, form);
+    if (!result.ok) return result;
+    await refresh().catch(() => {});
+    startTransition(() => router.replace(next));
+    return {};
+  }, {});
+}
+
+/** Changes each time the visitor leaves the page, so a finished form starts again on the next visit. */
+function useVisit() {
+  const [visit, setVisit] = useState(0);
+  useEffect(() => () => setVisit((count) => count + 1), []);
+  return visit;
 }
 
 export function LoginForm({ next }: { next: string }) {
-  const [state, action, pending] = useActionState(login, {});
-  useSignedIn(state.ok, next);
-  const busy = pending || state.ok;
+  const [state, action, pending] = useSignIn(login, next);
   return (
     <form action={action} className="auth-form">
       <FormMessage state={state} />
       <AuthField label="Email" type="email" name="email" required autoComplete="username" defaultValue={state.values?.email} />
       <AuthField label="Password" type="password" name="password" required autoComplete="current-password" />
       <div className="auth-actions">
-        <button className="btn btn--block auth-btn" disabled={busy}>
-          {busy ? "Signing in…" : "Sign In"}
+        <button className="btn btn--block auth-btn" disabled={pending}>
+          {pending ? "Signing in…" : "Sign In"}
         </button>
         <Link href={next === "/my-account" ? "/register" : `/register?next=${encodeURIComponent(next)}`} className="auth-btn--outline">
           Register Now
@@ -73,9 +88,7 @@ export function LoginForm({ next }: { next: string }) {
 }
 
 export function RegisterForm({ next }: { next: string }) {
-  const [state, action, pending] = useActionState(register, {});
-  useSignedIn(state.ok, next);
-  const busy = pending || state.ok;
+  const [state, action, pending] = useSignIn(register, next);
   return (
     <form action={action} className="auth-form">
       <FormMessage state={state} />
@@ -89,8 +102,8 @@ export function RegisterForm({ next }: { next: string }) {
         </div>
       </div>
       <div className="auth-actions">
-        <button className="btn btn--block auth-btn auth-btn--blue" disabled={busy}>
-          {busy ? "Creating account…" : "Create Account"}
+        <button className="btn btn--block auth-btn auth-btn--blue" disabled={pending}>
+          {pending ? "Creating account…" : "Create Account"}
         </button>
       </div>
       <p className="auth-switch">
@@ -100,7 +113,11 @@ export function RegisterForm({ next }: { next: string }) {
   );
 }
 
-export function ForgotForm({ sentTitle }: { sentTitle: string }) {
+export function ForgotForm(props: { sentTitle: string }) {
+  return <ForgotFields key={useVisit()} {...props} />;
+}
+
+function ForgotFields({ sentTitle }: { sentTitle: string }) {
   const [state, action, pending] = useActionState(forgotPassword, {});
   return (
     <form action={action} className="auth-form">

@@ -2,8 +2,8 @@
 
 import Form from "next/form";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { usePath } from "@/lib/use-path";
 import { useSavedList } from "@/lib/saved-list";
 import type { MenuItem, WpImage } from "@/lib/types";
 import { Icon } from "./icons";
@@ -15,7 +15,7 @@ type Props = { items: MenuItem[]; logo: WpImage | null; login?: string; signup?:
 
 /** The home page shows sign-in buttons, every other page shows the shop icons. */
 export function Header({ items, logo, login = "Sign in", signup = "Sign Up" }: Props) {
-  const pathname = usePathname();
+  const pathname = usePath();
   const landing = pathname === "/";
   const { cart, customer, setDrawerOpen } = useStore();
   const { ids } = useSavedList("wishlist");

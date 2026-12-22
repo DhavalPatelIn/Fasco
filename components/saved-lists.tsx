@@ -122,7 +122,7 @@ function CompareTable({ products, onRemove }: { products: Product[]; onRemove: (
             <td className="compare-table__corner" />
             {products.map((product) => (
               <th key={product.id} scope="col" className="compare-table__product">
-                <Link href={`/product/${product.slug}`} className="compare-table__media" tabIndex={-1} aria-hidden="true">
+                <Link href={`/product/${product.slug}`} className="compare-table__media" tabIndex={-1} aria-label={product.title}>
                   {product.image && <Image src={product.image.url} alt="" width={200} height={267} sizes="200px" />}
                 </Link>
                 <Link href={`/product/${product.slug}`} className="compare-table__name">
