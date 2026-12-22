@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
     content: { stale: 300, revalidate: 600, expire: 604800 },
   },
   images: {
+    // Browsers load photos straight from WordPress. Hosts with bot protection, such as Pantheon, refuse
+    // the image service of Vercel. Set OPTIMIZE_IMAGES=true once the host allows it, for smaller files.
+    unoptimized: process.env.OPTIMIZE_IMAGES !== "true",
     remotePatterns: [new URL("/wp-content/uploads/**", wordpress.origin)],
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 2678400,
